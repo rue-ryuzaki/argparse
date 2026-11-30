@@ -7886,6 +7886,7 @@ private:
     static bool
     is_remainder_positional(
             std::size_t pos,
+            bool was_pseudo_arg,
             pArguments const& positional,
             Parsers const& parsers);
 
@@ -15887,10 +15888,14 @@ ArgumentParser::parse_arguments(
     for (std::size_t i = 0; i < parsed_arguments.size(); ++i) {
         if (parsed_arguments.at(i) == detail::_pseudo_arg && !was_pseudo_arg) {
             was_pseudo_arg = true;
-            continue;
+            if (pos >= positional.size()
+                    || positional.at(pos)->m_nargs != detail::REMAINDING) {
+                continue;
+            }
         }
         check_abbreviations(parsers, was_pseudo_arg, parsed_arguments, i);
-        bool remainder = is_remainder_positional(pos, positional, parsers);
+        bool remainder = is_remainder_positional(pos, was_pseudo_arg,
+                                                 positional, parsers);
         std::string arg = parsed_arguments.at(i);
         std::vector<std::string> equals = detail::_process_split_equal(
                     arg, parsers.back().parser->prefix_chars());
@@ -16755,12 +16760,14 @@ ArgumentParser::check_abbreviations(
 ARGPARSE_INL bool
 ArgumentParser::is_remainder_positional(
         std::size_t pos,
+        bool was_pseudo_arg,
         pArguments const& positional,
         Parsers const& parsers)
 {
     return pos < positional.size()
             && positional.at(pos)->m_nargs == detail::REMAINDING
-            && !parsers.front().storage.at(positional.at(pos)).empty();
+            && (pos != 0 || was_pseudo_arg
+                || !parsers.front().storage.at(positional.at(pos)).empty());
 }
 
 ARGPARSE_INL ArgumentParser::pArgument const

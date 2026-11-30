@@ -735,8 +735,7 @@ TEST_CASE("1. argument nargs", "[argument]")
         CHECK(parser.parse_args("--bar c").to_string()   == "Namespace(baz='123', args=[], bar='c')");
         CHECK(parser.parse_args("--bar c d").to_string() == "Namespace(baz=['d'], args=[], bar='c')");
 
-        // in original argparse will be - "Namespace(baz=['a'], args=['--bar', 'c'], bar=None)"
-        CHECK(parser.parse_args("a --bar c").to_string() == "Namespace(baz=['a'], args=[], bar='c')");
+        CHECK(parser.parse_args("a --bar c").to_string() == "Namespace(baz=['a'], args=['--bar', 'c'], bar=None)");
     }
 
     SECTION("1.21. optional remainder *") {
@@ -805,5 +804,26 @@ TEST_CASE("2. combined nargs", "[argument]")
         CHECK(parser.parse_args("-f=").to_string()      == "Namespace(f=[])");
         CHECK(parser.parse_args("-f=new").to_string()   == "Namespace(f=['n', 'e', 'w'])");
         CHECK(parser.parse_args("-f new").to_string()   == "Namespace(f=['n', 'e', 'w'])");
+    }
+}
+
+TEST_CASE("3. remainder", "[argument]")
+{
+    argparse::ArgumentParser parser = argparse::ArgumentParser().exit_on_error(false);
+
+    SECTION("3.1. positional remainder") {
+        parser.add_argument("--foo");
+        parser.add_argument("command");
+        parser.add_argument("args").remainder();
+
+        CHECK(parser.parse_args("--foo B cmd --foo C").to_string()
+                                                         == "Namespace(foo='B', command='cmd', args=['--foo', 'C'])");
+        CHECK(parser.parse_args("cmd").to_string()       == "Namespace(foo=None, command='cmd', args=[])");
+    }
+
+    SECTION("3.2. first positional remainder") {
+        parser.add_argument("args").remainder();
+
+        CHECK(parser.parse_args("-- --foo B").to_string() == "Namespace(args=['--', '--foo', 'B'])");
     }
 }
