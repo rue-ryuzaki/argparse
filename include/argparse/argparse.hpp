@@ -16794,7 +16794,9 @@ ArgumentParser::check_abbreviations(
             separate_arg_abbrev(parsers.back(), temp, arg,
                                 detail::_flag_name(arg), options);
         }
-        detail::_move_replace_at(temp, arguments, i);
+        if (!temp.empty()) {
+            detail::_move_replace_at(temp, arguments, i);
+        }
     }
 }
 
