@@ -411,23 +411,6 @@ ARGPARSE_EXPORT enum Action ARGPARSE_ENUM_TYPE(uint16_t)
 };
 
 /**
- *  @brief ArgumentError handler.
- */
-ARGPARSE_EXPORT class ArgumentError : public std::invalid_argument
-{
-public:
-    /**
-     *  @brief Create an ArgumentError handler.
-     *  @param error Error message.
-     */
-    explicit
-    ArgumentError(
-            std::string const& error)
-        : std::invalid_argument("argparse::ArgumentError: " + error)
-    { }
-};
-
-/**
  *  @brief AttributeError handler.
  */
 ARGPARSE_EXPORT class AttributeError : public std::invalid_argument
@@ -2498,6 +2481,41 @@ private:
     bool m_colorize;
 };
 }  // namespace detail
+
+/**
+ *  @brief ArgumentError handler.
+ */
+ARGPARSE_EXPORT class ArgumentError : public std::invalid_argument
+{
+    friend class ArgumentParser;
+
+    explicit
+    ArgumentError(
+            detail::colorstream const& usage,
+            detail::colorstream const& message,
+            std::string const& error)
+        : std::invalid_argument("argparse::ArgumentError: " + error),
+          m_usage(usage),
+          m_message(message)
+    { }
+
+public:
+    /**
+     *  @brief Create an ArgumentError handler.
+     *  @param error Error message.
+     */
+    explicit
+    ArgumentError(
+            std::string const& error)
+        : std::invalid_argument("argparse::ArgumentError: " + error),
+          m_usage(),
+          m_message()
+    { }
+
+private:
+    detail::colorstream m_usage;
+    detail::colorstream m_message;
+};
 
 // Forward declaration
 class Argument;
@@ -7691,8 +7709,7 @@ private:
     void
     throw_error(
             std::string const& message,
-            std::string const& lang = std::string(),
-            std::ostream& os = std::cerr) const;
+            std::string const& lang = std::string()) const;
 
     std::string
     despecify(
@@ -10363,7 +10380,7 @@ colorstream::print(
         } else if (!use_color
                    && (*it).first == clr_inline && !(*it).second.empty()) {
             os << "`" << (*it).second << "`";
-         } else {
+        } else {
             os << (*it).second;
         }
     }
@@ -15743,15 +15760,14 @@ ArgumentParser::parser_info(
 ARGPARSE_INL void
 ArgumentParser::throw_error(
         std::string const& message,
-        std::string const& lang,
-        std::ostream& os) const
+        std::string const& lang) const
 {
-    print_usage(!lang.empty() ? lang : default_language(), os);
+    detail::colorstream usage = m_formatter->_format_usage(
+                this, !lang.empty() ? lang : default_language());
     detail::colorstream cs(m_formatter->_color());
     cs << prog() << ": " << detail::clr_prog << "error:"
        << detail::clr_reset << " " << detail::clr_prog_extra << message;
-    cs.print(os);
-    throw std::logic_error("");
+    throw ArgumentError(usage, cs, message);
 }
 
 ARGPARSE_INL std::string
@@ -15810,6 +15826,17 @@ ArgumentParser::on_parse_arguments(
     }
     try {
         return parse_arguments(args, only_known, intermixed, space);
+    } catch (ArgumentError& e) {
+        if (e.m_message.empty()) {
+            std::cerr << e.what() << std::endl;
+        } else {
+            if (!e.m_usage.text().empty()) {
+                e.m_usage.print(std::cerr);
+                std::cerr << std::endl;
+            }
+            e.m_message.print(std::cerr);
+            std::cerr << std::endl;
+        }
     } catch (std::exception& e) {
         std::cerr << e.what() << std::endl;
     } catch (...) {
