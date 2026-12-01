@@ -2512,6 +2512,8 @@ public:
           m_message()
     { }
 
+    ~ArgumentError() throw() {}
+
 private:
     detail::colorstream m_usage;
     detail::colorstream m_message;
