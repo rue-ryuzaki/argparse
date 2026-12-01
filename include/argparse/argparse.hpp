@@ -2279,6 +2279,17 @@ _to_type(
         typename enable_if<has_operator_in<T>::value
                            && need_operator_in<T>::value, bool>::type = true)
 {
+    if (std::numeric_limits<T>::is_specialized
+            && !std::numeric_limits<T>::is_signed) {
+        std::string::size_type i = 0;
+        while (i < data.size()
+               && std::isspace(static_cast<unsigned char>(data.at(i)))) {
+            ++i;
+        }
+        if (i < data.size() && data.at(i) == '-') {
+            throw TypeError("invalid unsigned value: '" + data + "'");
+        }
+    }
     T res = _default_value<T>();
     std::istringstream ss(data);
     ss.imbue(std::locale::classic());
@@ -5111,6 +5122,17 @@ class _Storage
         }
         if constexpr (detail::has_operator_in<T>::value
                 && detail::need_operator_in<T>::value) {
+            if (std::numeric_limits<T>::is_specialized
+                    && !std::numeric_limits<T>::is_signed) {
+                std::string::size_type i = 0;
+                while (i < data.size()
+                      && std::isspace(static_cast<unsigned char>(data.at(i)))) {
+                    ++i;
+                }
+                if (i < data.size() && data.at(i) == '-') {
+                    return std::nullopt;
+                }
+            }
             T res{};
             std::istringstream ss(data);
             ss.imbue(std::locale::classic());

@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2025 Golubchikov Mihail <https://github.com/rue-ryuzaki>
+ * Copyright (c) 2021-2026 Golubchikov Mihail <https://github.com/rue-ryuzaki>
  */
 
 #include <map>
@@ -809,9 +809,9 @@ TEST_CASE("3. get", "[namespace]")
 
 TEST_CASE("4. value types check", "[namespace]")
 {
-    SECTION("4.1. mapped types") {
-        argparse::ArgumentParser parser = argparse::ArgumentParser().exit_on_error(false);
+    argparse::ArgumentParser parser = argparse::ArgumentParser().exit_on_error(false);
 
+    SECTION("4.1. mapped types") {
         parser.add_argument("--foo").action("store").help("foo help");
         parser.add_argument("--bar").action("append").one_or_more().help("bar help");
 
@@ -916,8 +916,6 @@ TEST_CASE("4. value types check", "[namespace]")
     }
 
     SECTION("4.2. paired types") {
-        argparse::ArgumentParser parser = argparse::ArgumentParser().exit_on_error(false);
-
         parser.add_argument("--foo").action("store").help("foo help");
 
         argparse::Namespace args0 = parser.parse_args(_make_vec());
@@ -977,8 +975,6 @@ TEST_CASE("4. value types check", "[namespace]")
 
 #ifdef ARGPARSE_CXX_11
     SECTION("4.3. tuple") {
-        argparse::ArgumentParser parser = argparse::ArgumentParser().exit_on_error(false);
-
         parser.add_argument("--foo").action("store").help("foo help");
 
         argparse::Namespace args0 = parser.parse_args(_make_vec());
@@ -1050,8 +1046,6 @@ TEST_CASE("4. value types check", "[namespace]")
 #endif  // C++11+
 
     SECTION("4.4. matrix") {
-        argparse::ArgumentParser parser = argparse::ArgumentParser().exit_on_error(false);
-
         parser.add_argument("--foo").action("append").nargs("*").help("foo help");
 
         argparse::Namespace args = parser.parse_args("--foo 1 2 3 4 5 --foo 5 4 3 2 1");
@@ -1077,5 +1071,17 @@ TEST_CASE("4. value types check", "[namespace]")
         CHECK(span1[8] == "2");
         CHECK(span1[9] == "1");
 #endif  // ARGPARSE_HAS_SPAN
+    }
+
+    SECTION("4.5. unsigned integer with negative value") {
+        parser.add_argument("--foo").help("foo help");
+
+        argparse::Namespace args = parser.parse_args("--foo -1");
+
+        CHECK(args.get<int32_t>("foo") == -1);
+        CHECK_THROWS(args.get<uint32_t>("foo"));
+#ifdef ARGPARSE_HAS_OPTIONAL
+        CHECK(!args.try_get<uint32_t>("foo").has_value());
+#endif  // ARGPARSE_HAS_OPTIONAL
     }
 }
