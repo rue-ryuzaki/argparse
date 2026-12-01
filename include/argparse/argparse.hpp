@@ -355,7 +355,7 @@
 # define ARGPARSE_MOVE(X) std::move(X)
 #else
 # define ARGPARSE_FINAL
-# define ARGPARSE_NOEXCEPT
+# define ARGPARSE_NOEXCEPT throw()
 # define ARGPARSE_OVERRIDE
 # define ARGPARSE_CONSTEXPR
 # define ARGPARSE_USE_CONSTEXPR const
@@ -2512,7 +2512,10 @@ public:
           m_message()
     { }
 
-    ~ArgumentError() throw() {}
+    /**
+     *  @brief Destroy the ArgumentError handler.
+     */
+    ~ArgumentError() ARGPARSE_NOEXCEPT { }
 
 private:
     detail::colorstream m_usage;
@@ -5836,6 +5839,11 @@ protected:
 
 public:
     /**
+     *  @brief Destroy the parser group.
+     */
+    ~_ParserGroup() ARGPARSE_NOEXCEPT { }
+
+    /**
      *  @brief Get the 'help' message for the default language.
      *  @return The 'help' message of the parser group.
      */
@@ -6054,6 +6062,11 @@ public:
     using _ParserGroup::description;
     using _ParserGroup::help;
     using _ParserGroup::metavar;
+
+    /**
+     *  @brief Destroy the subparsers.
+     */
+    ~SubParsers() ARGPARSE_NOEXCEPT { }
 
     /**
      *  @brief Set the 'title' value for the selected language.
