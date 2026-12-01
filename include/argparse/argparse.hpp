@@ -15906,9 +15906,11 @@ ArgumentParser::parse_arguments(
     std::list<std::string> intermixed_args;
 
     bool was_pseudo_arg = false;
+    bool was_remainder = false;
     std::size_t pos = 0;
     for (std::size_t i = 0; i < parsed_arguments.size(); ++i) {
-        if (parsed_arguments.at(i) == detail::_pseudo_arg && !was_pseudo_arg) {
+        if (parsed_arguments.at(i) == detail::_pseudo_arg && !was_pseudo_arg
+                && !was_remainder) {
             was_pseudo_arg = true;
             if (pos >= positional.size()
                     || positional.at(pos)->m_nargs != detail::REMAINDING) {
@@ -15923,7 +15925,9 @@ ArgumentParser::parse_arguments(
                     arg, parsers.back().parser->prefix_chars());
         pArgument const tmp
                 = get_optional_arg_by_flag(was_pseudo_arg, parsers.back(), arg);
+        was_remainder = was_remainder || remainder;
         if (tmp && !remainder) {
+            was_remainder = was_remainder || tmp->m_nargs == detail::REMAINDING;
             if (tmp->deprecated()) {
                 detail::colorstream cs(m_formatter->_color());
                 switch (tmp->m_type) {

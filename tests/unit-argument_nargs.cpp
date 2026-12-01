@@ -826,4 +826,16 @@ TEST_CASE("3. remainder", "[argument]")
 
         CHECK(parser.parse_args("-- --foo B").to_string() == "Namespace(args=['--', '--foo', 'B'])");
     }
+
+    SECTION("3.3. optional remainder") {
+        parser.add_argument("--foo");
+        parser.add_argument("--forward").remainder();
+
+        CHECK(parser.parse_args("--forward --foo B --").to_string()
+                                                         == "Namespace(foo=None, forward=['--foo', 'B', '--'])");
+        CHECK(parser.parse_args("--forward").to_string() == "Namespace(foo=None, forward=[])");
+        CHECK(parser.parse_args("--forward=value").to_string()
+                                                         == "Namespace(foo=None, forward=['value'])");
+        CHECK_THROWS(parser.parse_args("--forward=value --foo B --"));
+    }
 }
