@@ -9216,6 +9216,18 @@ _ends_with(
             && 0 == str.compare(str.size() - value.size(), value.size(), value);
 }
 
+ARGPARSE_INL std::size_t
+_count_prefixes(
+        std::string const& str)
+{
+    _check_not_empty(str);
+    char prefix = str.at(0);
+    std::string::const_iterator it = str.begin();
+    for ( ; it != str.end() && *it == prefix; ++it) {
+    }
+    return static_cast<std::size_t>(std::distance(str.begin(), it));
+}
+
 ARGPARSE_INL std::string
 _flag_name(
         std::string const& str)
@@ -16749,6 +16761,9 @@ ArgumentParser::check_abbreviations(
                 for (std::size_t k = 0; k < opt->flags().size(); ++k) {
                     std::string const& flag = opt->flags().at(k);
                     if (detail::_starts_with(flag, arg)) {
+                        if (arg.size() <= detail::_count_prefixes(flag)) {
+                            continue;
+                        }
                         is_flag_added = true;
                         keys.push_back(flag);
                         detail::_append_value_to(detail::_spaces + flag,
