@@ -20,7 +20,7 @@ This project is a C++ adaptation of Python argparse and supports most of its fea
 Supported C++ compilers (see [C++ standard support](https://github.com/rue-ryuzaki/argparse/blob/develop/COMPILERS.md)):
  - gcc: 3.0 or higher
  - clang: 2.7 or higher
- - other compilers: no actual data
+ - other compilers: not tested
 
 The work of the parser on older versions of compilers is not guaranteed.
 ## Official repositories:
@@ -31,13 +31,13 @@ The work of the parser on older versions of compilers is not guaranteed.
 ```cpp-argparse-dev``` [MacPorts](https://ports.macports.org/port/cpp-argparse-dev)
 ## Available macros:
 ### Can be set
-```ARGPARSE_IMPLEMENTATION``` - Use to build the argparse library into an object file. To avoid `multiple definition of ...` use argparse declaration header.
+```ARGPARSE_IMPLEMENTATION``` - Use it to build the argparse library into an object file. To avoid `multiple definition of ...` use argparse declaration header.
 
 ```ARGPARSE_DECLARATION``` - Use argparse library as a declaration header. You can use ```#include <argparse/argparse_decl.hpp>``` instead of ```#include <argparse/argparse.hpp>```
 
 ```ARGPARSE_DISABLE_TERMINAL_SIZE_DETECTION``` - If you don't want to use terminal size auto-detection feature (for example to avoid using platform specific header files, namely `<Windows.h>` on Windows OS). Does not make sense to use with ```ARGPARSE_DECLARATION```
 
-```ARGPARSE_DISABLE_UTILS``` - If you don't want to use utilites (bash/zsh completion, self test).
+```ARGPARSE_DISABLE_UTILS``` - If you don't want to use utilities (bash/zsh completion, self test).
 ### Can be read
 ```ARGPARSE_VERSION_MAJOR``` - Major version of the argparse library
 
@@ -285,7 +285,7 @@ int main(int argc, char const* const argv[])
 - std::pair
 - std::tuple (since C++11)
 - custom types and containers with custom types
-### Don't work:
+### Not supported:
 - pointer and reference types
 - plain C arrays
 - Namespace::try_get<> with non-owning C++17+ types and containers (std::string_view, std::span)
@@ -370,7 +370,7 @@ Note: A custom type must have a default constructor.
 ## Features
 ### Handle
 #### ArgumentParser::handle(std::function<void(argparse::Namespace const&)> func)
-Called when the parser is executed and passed the namespace of the parser.
+Called when the parser is executed and is passed the namespace of the parser.
 ```cpp
 #include <iostream>
 

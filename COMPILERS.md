@@ -10,7 +10,7 @@
 
 msvc: at least v14.00 vs8.0 (2005); versions starting from 19.20 (2019) are tracked; doesn't support C++98 and C++11
 
-other compilers: no actual data
+other compilers: not tested
 
 ### C++98/C++03 standard requirements
  - SFINAE
