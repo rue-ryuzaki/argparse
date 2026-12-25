@@ -15,7 +15,7 @@ other compilers: not tested
 ### C++98/C++03 standard requirements
  - SFINAE
 #### Required headers
- - stdint.h (C++98 only)
+ - stdint.h
  - cctype
  - cstddef
  - cstdlib
@@ -35,7 +35,6 @@ other compilers: not tested
 ### C++11 standard requirements
 #### Required headers
  - array
- - cstdint
  - functional
  - initializer_list
  - memory

@@ -190,9 +190,9 @@
 #endif  // C++29+
 
 // -- #include ----------------------------------------------------------------
+#include <stdint.h>
 #ifdef ARGPARSE_CXX_11
 # include <array>
-# include <cstdint>
 # include <functional>
 # include <initializer_list>
 # include <memory>
@@ -200,7 +200,6 @@
 # include <type_traits>
 # include <unordered_map>
 #else
-# include <stdint.h>
 # include <set>
 #endif  // C++11+
 
